@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Table Layout</title>
+<script src="/candlebird-header.js" defer></script>
 <style>
   :root {
     --bg: #f5f4f0;
@@ -47,12 +48,14 @@
     color: var(--text);
     background: var(--bg);
     display: grid;
-    grid-template-rows: auto 1fr;
+    /* Rows: the shared Candlebird bar (none if it did not load), the toolbar, the floor */
+    grid-template-rows: var(--candlebird-bar, 0px) auto minmax(0, 1fr);
     grid-template-columns: var(--side) 1fr;
     overflow: hidden;
     user-select: none;
     -webkit-font-smoothing: antialiased;
   }
+  candlebird-header { grid-area: 1 / 1 / 2 / -1; }
   button, select, input, textarea { font: inherit; color: inherit; }
   .i {
     width: 16px; height: 16px; flex: none;
@@ -106,7 +109,7 @@
 
   /* Toolbar */
   header {
-    grid-column: 1 / -1; position: relative; z-index: 5;
+    grid-column: 1 / -1; grid-row: 2; position: relative; z-index: 5;
     display: flex; align-items: center; gap: 10px;
     height: 56px; padding: 0 14px;
     background: var(--panel); border-bottom: 1px solid var(--border);
@@ -133,7 +136,7 @@
 
   /* Sidebar */
   aside {
-    position: relative; z-index: 4;
+    grid-area: 3 / 1; position: relative; z-index: 4;
     background: var(--panel); border-right: 1px solid var(--border);
     display: flex; flex-direction: column; min-height: 0;
   }
@@ -232,7 +235,7 @@
 
   /* Floor */
   #viewport {
-    position: relative; overflow: hidden; cursor: grab;
+    grid-area: 3 / 2; position: relative; overflow: hidden; cursor: grab;
     background-color: var(--floor);
     background-image:
       radial-gradient(circle, var(--floor-dot-major) 1.6px, transparent 2px),
@@ -472,6 +475,7 @@
   @media (max-width: 760px) {
     html, body { height: 100dvh; }
     body { grid-template-columns: 1fr; }
+    #viewport { grid-column: 1; }
     header { height: 54px; gap: 6px; padding: 0 10px; overflow-x: auto; scrollbar-width: none; }
     header::-webkit-scrollbar { display: none; }
     header > *, .seg > * { flex: none; }
@@ -524,7 +528,7 @@
   .modal .ccheck { flex-direction: row; font-weight: 500; }
 
   /* Name cards */
-  #cardsView { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: var(--side) 1fr; min-height: 0; --card-ink: #3b3128; --fade: 1; }
+  #cardsView { grid-column: 1 / -1; grid-row: 3; display: grid; grid-template-columns: var(--side) 1fr; min-height: 0; --card-ink: #3b3128; --fade: 1; }
   .cards-panel { background: var(--panel); border-right: 1px solid var(--border); overflow-y: auto; min-height: 0; }
   .cards-panel section { padding: 14px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
   .cards-panel .sec-head { margin-bottom: 0; }
@@ -641,6 +645,54 @@
     .sheet-wrap:last-child { break-after: auto; }
     .sheet-wrap::after { display: none; }
     .sheet { transform: none !important; height: calc(var(--ph) - 1px); }
+  }
+  /* Dark mode, screen only: printing and everything drawn on paper stay light */
+  @media screen and (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #17191d; --floor: #1b1d22; --floor-dot: #30333a; --floor-dot-major: #474b55;
+      --panel: #22252b; --panel-2: #2a2e35; --sunken: #191b20;
+      --border: #343840; --border-strong: #454a54;
+      --text: #eceef1; --text-2: #c6c9d0; --muted: #9a9fa9;
+      --accent: #4a60dc; --accent-hover: #5a70e6; --accent-soft: #272e4d; --accent-text: #adbaff;
+      --ring: rgba(128, 146, 255, .42);
+      --danger-soft: #43262a; --danger-text: #ff8d87;
+      --seat-bg: #262930; --seat-edge: #555b66;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, .35), 0 1px 3px rgba(0, 0, 0, .4);
+      --shadow-md: 0 6px 16px rgba(0, 0, 0, .45), 0 2px 4px rgba(0, 0, 0, .3);
+      --shadow-lg: 0 20px 50px rgba(0, 0, 0, .6), 0 6px 16px rgba(0, 0, 0, .4);
+    }
+    button:hover:not(:disabled), select:hover { border-color: #636a76; }
+    button.primary:hover:not(:disabled), button.danger-solid:hover:not(:disabled) { border-color: transparent; }
+    button.ghost:hover:not(:disabled) { border-color: transparent; }
+    input::placeholder, textarea::placeholder { color: #9298a2; }
+    .modal textarea { background: var(--sunken); }
+    .tabs button.on, .cseg button.on, .tabs button.on:hover:not(:disabled), .cseg button.on:hover:not(:disabled) { background: #3b404a; }
+    .cseg button:hover:not(:disabled):not(.on) { background: var(--panel-2); }
+    .stats .pct, .drag-ghost .hint, #emptyHint li::before { color: var(--accent-text); }
+    .stats.done .pct { color: #63cf8b; }
+    .pill.warn { background: #46371a; color: #ffd27a; }
+    .chint.warn { color: #ffd27a; }
+    button.ghost.danger:hover:not(:disabled), .chip .x:hover:not(:disabled), .grow button.del:hover:not(:disabled),
+    .modal button.danger, .modal button.danger:hover:not(:disabled) { color: var(--danger-text); }
+    #emptyHint .card { background: rgba(34, 37, 43, .9); }
+    #toast { background: #343943; border: 1px solid #525966; }
+    #toast.error { background: #a8322c; border-color: #d0635d; }
+    .modal-back { background: rgba(0, 0, 0, .6); }
+    .modal, .drag-ghost .card { border: 1px solid var(--border); }
+    /* Tabletops stay light wood, so whatever sits on them keeps the light colours */
+    .table .top {
+      color-scheme: light;
+      --text: #1c1e21; --text-2: #474b52; --panel: #fff; --panel-2: #faf9f7; --border-strong: #d4d0c8;
+      --accent: #4057d6; --ring: rgba(64, 87, 214, .28); --danger: #d0453f;
+      color: var(--text);
+    }
+    .seat { background: var(--seat-bg); color: #969ca6; }
+    .seat.filled { color: var(--text); background: color-mix(in srgb, var(--gc) 26%, var(--seat-bg)); }
+    .seat.drop-hover { color: var(--accent-text); }
+    /* A black tag or group colour still needs an edge against the dark */
+    .seat.filled, .grow input[type=color], .chip.grouped .dot, .hit .dot, .drag-ghost .dot { outline: 1px solid rgba(255, 255, 255, .28); }
+    .table.couple .seat:not(.filled) { color: color-mix(in srgb, var(--heart) 50%, #b3b7bd); }
   }
 </style>
 </head>
